@@ -126,6 +126,17 @@ function renderSchedule(container) {
     });
   }
   container.appendChild(listCard);
+
+  // 粘贴导入课表（复制表格：课程名/周次/时间/地点）
+  const bulk = document.createElement('button');
+  bulk.className = 'btn btn-ghost btn-block';
+  bulk.style.marginTop = '8px';
+  bulk.textContent = '📋 粘贴课表批量导入';
+  bulk.addEventListener('click', () => bulkCourseImportModal(() => {
+    renderSchedule(container);
+    if (onRefreshSchedule) onRefreshSchedule();
+  }));
+  container.appendChild(bulk);
 }
 
 function shiftWeek(mondayStr, delta) {
@@ -214,4 +225,71 @@ function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (ch) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[ch]));
+}
+
+/**
+ * 批量导入课表：粘贴序号 课程名 周次 时间 地点（制表符分隔）
+ * 一行多天课程会拆成多条记录；节次映射到 5 节模型（1-2上午/3-4下午/其余晚上）
+ */
+function bulkCourseImportModal(done) {
+  const DAY_MAP = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '日': 7 };
+  openModal({
+    title: '批量导入课表',
+    fields: [
+      { key: 'text', label: '粘贴表格：序号 课程名 周次 上课时间 上课地点（制表符分隔）', type: 'textarea', value: '' }
+    ],
+    submitText: '导入',
+    onSubmit: (data) => {
+      const lines = String(data.text || '').split(/\n/).map((l) => l.trim()).filter(Boolean);
+      if (!lines.length) { alert('请粘贴内容'); return; }
+      const headerSet = new Set(['序号', '课程名称', '周次', '上课时间', '上课地点']);
+      let ok = 0;
+      lines.forEach((line) => {
+        if (headerSet.has(line) || line.toLowerCase().startsWith('序号')) return;
+        const parts = line.split(/\t|\s{2,}|,/).map((p) => p.trim()).filter(Boolean);
+        if (parts.length < 4) return;
+        const name = parts[1] || parts[0];
+        const weekStr = parts[2] || '';
+        const timeStr = parts[3] || '';
+        const locStr = parts[4] || '';
+        if (!timeStr || !/星期/.test(timeStr)) return;
+
+        const weeks = parseCourseWeeks(weekStr);
+        const slots = timeStr.split(/[、,，]/).filter(Boolean);
+        const locs = locStr.split(/[、,，]/).filter(Boolean);
+        slots.forEach((s, i) => {
+          const m = s.match(/星期([一二三四五六日])\s*(\d+)\s*[-~～]\s*(\d+)\s*节/);
+          if (!m) return;
+          const day = DAY_MAP[m[1]];
+          const a = Number(m[2]);
+          const b = Number(m[3]);
+          // 映射到 5 节模型：1-2 上午、3-4 下午、5-6/7-8/10-11 晚上
+          const startSlot = a <= 2 ? a : (a <= 4 ? 3 : 5);
+          const endSlot = b <= 2 ? b : (b <= 4 ? 4 : 5);
+          const loc = locs[i] || locStr.trim();
+          addCourse({ name, teacher: '', location: loc, day, startSlot, endSlot, weeks });
+          ok++;
+        });
+      });
+      if (!ok) { alert('没有识别到课程，格式：每行 "序号 课程名 周次 时间 地点"'); return; }
+      toast('已导入 ' + ok + ' 门课程');
+      done && done();
+    }
+  });
+}
+
+/** 解析周次："1-16 周"→1..16；"第 6、8 周"→[6,8]；多段拼接；未标注→[] */
+function parseCourseWeeks(str) {
+  const result = [];
+  String(str || '').replace(/第|周/g, ' ').split(/[、,，\s]+/).filter(Boolean).forEach((tok) => {
+    const m = tok.match(/^(\d+)\s*[-~～]\s*(\d+)$/);
+    if (m) {
+      const a = Number(m[1]);
+      const b = Number(m[2]);
+      for (let i = a; i <= b; i++) result.push(i);
+    } else if (/^\d+$/.test(tok)) {
+      result.push(Number(tok));
+    }
+  });
+  return [...new Set(result)].sort((a, b) => a - b);
 }
