@@ -63,8 +63,18 @@ function renderSchedule(container) {
 
   const todayDowNum = dayOfWeek(fmtDate(new Date()));
   const weekNum = weekNumberOf(fmtDate(new Date()), settings.firstDayOfSemester);
+  let lastSection = '';
 
   SLOTS.forEach((slot) => {
+    if (slot.section !== lastSection) {
+      // 上午/下午分段行（横跨整行）
+      const sec = document.createElement('div');
+      sec.className = 'sg-section';
+      sec.textContent = slot.section;
+      grid.appendChild(sec);
+      for (let d = 0; d < 7; d++) grid.appendChild(document.createElement('div'));
+      lastSection = slot.section;
+    }
     const label = document.createElement('div');
     label.className = 'sg-slot-label';
     label.textContent = slot.no;
@@ -149,8 +159,8 @@ function courseModal(preset, done) {
       { key: 'location', label: '教室（可选）', type: 'text', value: preset.location || '' },
       { key: 'day', label: '星期', type: 'select', value: preset.day,
         options: dayNames.map((n, i) => ({ value: i + 1, label: n })) },
-      { key: 'startSlot', label: '起始节次', type: 'number', value: preset.startSlot, min: 1, max: 12 },
-      { key: 'endSlot', label: '结束节次', type: 'number', value: preset.endSlot, min: 1, max: 12 },
+      { key: 'startSlot', label: '起始节次', type: 'number', value: preset.startSlot, min: 1, max: 8 },
+      { key: 'endSlot', label: '结束节次', type: 'number', value: preset.endSlot, min: 1, max: 8 },
       { key: 'weeks', label: '周次（可选，如 1-8,10-16；留空=全周）', type: 'text', value: preset.weeks || '' }
     ],
     submitText: '保存',
@@ -184,8 +194,8 @@ function editCourseModal(course, done) {
       { key: 'location', label: '教室（可选）', type: 'text', value: course.location || '' },
       { key: 'day', label: '星期', type: 'select', value: course.day,
         options: DAY_NAMES.map((n, i) => ({ value: i + 1, label: n })) },
-      { key: 'startSlot', label: '起始节次', type: 'number', value: course.startSlot, min: 1, max: 12 },
-      { key: 'endSlot', label: '结束节次', type: 'number', value: course.endSlot, min: 1, max: 12 },
+      { key: 'startSlot', label: '起始节次', type: 'number', value: course.startSlot, min: 1, max: 8 },
+      { key: 'endSlot', label: '结束节次', type: 'number', value: course.endSlot, min: 1, max: 8 },
       { key: 'weeks', label: '周次（可选，如 1-8,10-16；留空=全周）', type: 'text', value: (course.weeks || []).join('-') }
     ],
     submitText: '保存',

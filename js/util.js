@@ -1,17 +1,13 @@
-// 节次表：1-12 节的时间定义（可按需调整）
+// 节次表：大学标准作息（上午 1-4 节、下午 5-8 节）
 const SLOTS = [
-  { no: 1, start: '08:00', end: '08:45' },
-  { no: 2, start: '08:55', end: '09:40' },
-  { no: 3, start: '10:00', end: '10:45' },
-  { no: 4, start: '10:55', end: '11:40' },
-  { no: 5, start: '12:30', end: '13:15' },
-  { no: 6, start: '13:30', end: '14:15' },
-  { no: 7, start: '14:25', end: '15:10' },
-  { no: 8, start: '15:20', end: '16:05' },
-  { no: 9, start: '16:20', end: '17:05' },
-  { no: 10, start: '19:00', end: '19:45' },
-  { no: 11, start: '19:55', end: '20:40' },
-  { no: 12, start: '20:50', end: '21:35' }
+  { no: 1, start: '08:00', end: '08:45', section: '上午' },
+  { no: 2, start: '08:55', end: '09:40', section: '上午' },
+  { no: 3, start: '10:00', end: '10:45', section: '上午' },
+  { no: 4, start: '10:55', end: '11:40', section: '上午' },
+  { no: 5, start: '14:00', end: '14:45', section: '下午' },
+  { no: 6, start: '14:55', end: '15:40', section: '下午' },
+  { no: 7, start: '16:00', end: '16:45', section: '下午' },
+  { no: 8, start: '16:55', end: '17:40', section: '下午' }
 ];
 
 const MAX_SLOT = SLOTS.length;
