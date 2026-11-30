@@ -82,10 +82,11 @@ function courseInWeek(course, weekNum) {
 /** 判断日期是否在某课程周次范围内（用于"今天"的课程） */
 function courseOnDate(course, dateStr, firstDayOfSemester) {
   const wn = weekNumberOf(dateStr, firstDayOfSemester);
-  if (course.weeks && course.weeks.length) {
-    return !!wn && course.weeks.includes(wn);
-  }
-  return true;
+  // 课程没指定周次 → 全周
+  if (!course.weeks || !course.weeks.length) return true;
+  // 未设置开学日期 → 无法算周次，不过滤（否则所有带周次的课都消失）
+  if (!wn) return true;
+  return course.weeks.includes(wn);
 }
 
 /** 友好的日期显示：今天/明天/周X */
