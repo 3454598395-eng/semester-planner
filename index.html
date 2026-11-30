@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#4f6df5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="学期计划">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>学期计划</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="app">
+    <header id="app-header">
+      <h1 id="app-title">学期计划</h1>
+    </header>
+
+    <main id="view-container"></main>
+
+    <nav id="tabbar">
+      <button class="tab-btn active" data-view="today" aria-label="今日">
+        <span class="tab-icon">🏠</span><span class="tab-label">今日</span>
+      </button>
+      <button class="tab-btn" data-view="schedule" aria-label="课表">
+        <span class="tab-icon">📅</span><span class="tab-label">课表</span>
+      </button>
+      <button class="tab-btn" data-view="agenda" aria-label="日程">
+        <span class="tab-icon">🗒️</span><span class="tab-label">日程</span>
+      </button>
+      <button class="tab-btn" data-view="more" aria-label="更多">
+        <span class="tab-icon">•••</span><span class="tab-label">更多</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 模态层容器（表单等） -->
+  <div id="modal-root"></div>
+
+  <!-- 按依赖顺序加载（经典脚本，双击即可打开） -->
+  <script src="js/util.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/views/today.js"></script>
+  <script src="js/views/schedule.js"></script>
+  <script src="js/views/agenda.js"></script>
+  <script src="js/views/countdown.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
