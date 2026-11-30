@@ -81,6 +81,17 @@ function renderAgenda(container) {
     if (onRefreshAgenda) onRefreshAgenda();
   }));
   container.appendChild(fab);
+
+  // 复制表格批量导入（日程+倒计时自动生成）
+  const bulk = document.createElement('button');
+  bulk.className = 'btn btn-ghost btn-block';
+  bulk.style.marginTop = '8px';
+  bulk.textContent = '📋 粘贴表格批量导入（课程名/日期/时间）';
+  bulk.addEventListener('click', () => bulkImportModal(() => {
+    renderAgenda(container);
+    if (onRefreshAgenda) onRefreshAgenda();
+  }));
+  container.appendChild(bulk);
 }
 
 function formatHeader(dateStr, today) {
@@ -124,4 +135,36 @@ function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (ch) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[ch]));
+}
+
+function bulkImportModal(done) {
+  openModal({
+    title: '批量导入日程',
+    fields: [
+      { key: 'text', label: '粘贴内容：每行 "课程名 日期 时间"，制表符或空格分隔', type: 'textarea', value: '' }
+    ],
+    submitText: '导入',
+    onSubmit: (data) => {
+      const lines = String(data.text || '').split(/\n/).map((l) => l.trim()).filter(Boolean);
+      if (!lines.length) { alert('请粘贴内容'); return; }
+      let ok = 0;
+      lines.forEach((line) => {
+        const parts = line.split(/[\t\s,，]+/).filter(Boolean);
+        if (parts.length < 2) return;
+        // 尝试识别日期（YYYY-MM-DD 或 MM/DD）
+        const m = line.match(/(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[/-]\d{1,2})/);
+        const date = m ? (m[1].includes('-') && m[1].length === 10 ? m[1] : '') : '';
+        if (!date) return;
+        const time = /(\d{1,2}:\d{2})/.test(line) ? line.match(/(\d{1,2}:\d{2})/)[1] : '09:00';
+        const title = parts.filter((p) => !/\d{4}-\d{1,2}-\d{1,2}/.test(p) && !/\d{1,2}:\d{2}/.test(p) && !/^\d{1,2}[/-]\d{1,2}$/.test(p)).join(' ');
+        if (!title) return;
+        addEvent({ title, date, time, durationMin: 120, note: '' });
+        addCountdown({ title, targetDate: date, note: '考试 ' + time });
+        ok++;
+      });
+      if (!ok) { alert('没有识别到有效行，格式：每行 "课程名 2026-12-05 10:00"'); return; }
+      toast('已导入 ' + ok + ' 条');
+      done && done();
+    }
+  });
 }
