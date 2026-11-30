@@ -64,7 +64,17 @@ function renderSchedule(container) {
   const todayDowNum = dayOfWeek(fmtDate(new Date()));
   const weekNum = weekNumberOf(fmtDate(new Date()), settings.firstDayOfSemester);
 
+  let lastSection = '';
   SLOTS.forEach((slot) => {
+    if (slot.section && slot.section !== lastSection) {
+      // 上午/下午/晚上分段行
+      const sec = document.createElement('div');
+      sec.className = 'sg-section';
+      sec.textContent = slot.section;
+      grid.appendChild(sec);
+      for (let d = 0; d < 7; d++) grid.appendChild(document.createElement('div'));
+      lastSection = slot.section;
+    }
     const label = document.createElement('div');
     label.className = 'sg-slot-label';
     label.textContent = slot.no;
@@ -94,36 +104,79 @@ function renderSchedule(container) {
   });
   container.appendChild(grid);
 
-  // 课程列表（当前周有课的）
+  // 课程列表（当前周有课的）——支持多选批量删除
   const listCard = document.createElement('div');
   listCard.className = 'card';
   const currentWeekCourses = getCourses()
     .filter((c) => c.day && courseOnDate(c, fmtDate(new Date()), settings.firstDayOfSemester))
     .sort((a, b) => a.day - b.day || a.startSlot - b.startSlot);
+  const selectedIds = new Set();
+
+  const refreshBatchBtn = () => {
+    const btn = listCard.querySelector('#batch-del');
+    if (btn) {
+      btn.style.display = selectedIds.size ? 'flex' : 'none';
+      btn.textContent = `批量删除 (${selectedIds.size})`;
+    }
+  };
+
   listCard.innerHTML = `<h2>课程列表 <span style="font-size:12px;color:var(--text-soft)">${currentWeekCourses.length} 门</span></h2>`;
   if (!currentWeekCourses.length) {
     listCard.innerHTML += `<div class="empty-tip">点击课表格子添加课程</div>`;
   } else {
     currentWeekCourses.forEach((c) => {
       const row = document.createElement('div');
-      row.className = 'today-course';
+      row.className = `today-course${selectedIds.has(c.id) ? ' selected' : ''}`;
       const weeksText = c.weeks && c.weeks.length ? `第${c.weeks.join(',')}周` : '全周';
-      row.innerHTML = `
-        <div class="slot"><b>${DAY_NAMES[c.day - 1]}</b>第${c.startSlot}-${c.endSlot}节</div>
-        <div class="info">
-          <div class="name">${escapeHtml(c.name)}</div>
-          <div class="loc">${slotRange(c.startSlot, c.endSlot)} · ${weeksText}${c.location ? ' · ' + escapeHtml(c.location) : ''}</div>
-        </div>
-        <button class="del" aria-label="删除">${icon('trash')}</button>`;
-      row.querySelector('.del').addEventListener('click', () => {
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = selectedIds.has(c.id);
+      cb.addEventListener('change', () => {
+        if (cb.checked) selectedIds.add(c.id); else selectedIds.delete(c.id);
+        row.classList.toggle('selected', cb.checked);
+        refreshBatchBtn();
+      });
+      row.appendChild(cb);
+      const slotWrap = document.createElement('div');
+      slotWrap.className = 'slot';
+      slotWrap.innerHTML = `<b>${DAY_NAMES[c.day - 1]}</b>第${c.startSlot}-${c.endSlot}节`;
+      row.appendChild(slotWrap);
+      const info = document.createElement('div');
+      info.className = 'info';
+      info.innerHTML = `<div class="name">${escapeHtml(c.name)}</div><div class="loc">${slotRange(c.startSlot, c.endSlot)} · ${weeksText}${c.location ? ' · ' + escapeHtml(c.location) : ''}</div>`;
+      row.appendChild(info);
+      const btn = document.createElement('button');
+      btn.className = 'del';
+      btn.innerHTML = icon('trash');
+      btn.addEventListener('click', () => {
         if (confirm(`删除课程「${c.name}」？`)) {
           removeCourse(c.id);
+          selectedIds.delete(c.id);
           renderSchedule(container);
           if (onRefreshSchedule) onRefreshSchedule();
         }
       });
+      row.appendChild(btn);
       listCard.appendChild(row);
     });
+    // 批量删除按钮
+    const batch = document.createElement('button');
+    batch.id = 'batch-del';
+    batch.className = 'btn btn-danger btn-block';
+    batch.style.marginTop = '10px';
+    batch.style.display = 'none';
+    batch.addEventListener('click', () => {
+      if (!selectedIds.size) return;
+      const names = currentWeekCourses.filter((c) => selectedIds.has(c.id)).map((c) => c.name);
+      if (confirm(`删除 ${selectedIds.size} 门课程？\n${names.slice(0, 5).join('、')}${names.length > 5 ? '…' : ''}`)) {
+          selectedIds.forEach((id) => removeCourse(id));
+          selectedIds.clear();
+          renderSchedule(container);
+          if (onRefreshSchedule) onRefreshSchedule();
+        }
+    });
+    listCard.appendChild(batch);
+    requestAnimationFrame(refreshBatchBtn);
   }
   container.appendChild(listCard);
 
@@ -160,8 +213,8 @@ function courseModal(preset, done) {
       { key: 'location', label: '教室（可选）', type: 'text', value: preset.location || '' },
       { key: 'day', label: '星期', type: 'select', value: preset.day,
         options: dayNames.map((n, i) => ({ value: i + 1, label: n })) },
-      { key: 'startSlot', label: '起始节次', type: 'number', value: preset.startSlot, min: 1, max: 5 },
-      { key: 'endSlot', label: '结束节次', type: 'number', value: preset.endSlot, min: 1, max: 5 },
+      { key: 'startSlot', label: '起始节次', type: 'number', value: preset.startSlot, min: 1, max: 10 },
+      { key: 'endSlot', label: '结束节次', type: 'number', value: preset.endSlot, min: 1, max: 10 },
       { key: 'weeks', label: '周次（可选，如 1-8,10-16；留空=全周）', type: 'text', value: preset.weeks || '' }
     ],
     submitText: '保存',
@@ -195,8 +248,8 @@ function editCourseModal(course, done) {
       { key: 'location', label: '教室（可选）', type: 'text', value: course.location || '' },
       { key: 'day', label: '星期', type: 'select', value: course.day,
         options: DAY_NAMES.map((n, i) => ({ value: i + 1, label: n })) },
-      { key: 'startSlot', label: '起始节次', type: 'number', value: course.startSlot, min: 1, max: 5 },
-      { key: 'endSlot', label: '结束节次', type: 'number', value: course.endSlot, min: 1, max: 5 },
+      { key: 'startSlot', label: '起始节次', type: 'number', value: course.startSlot, min: 1, max: 10 },
+      { key: 'endSlot', label: '结束节次', type: 'number', value: course.endSlot, min: 1, max: 10 },
       { key: 'weeks', label: '周次（可选，如 1-8,10-16；留空=全周）', type: 'text', value: (course.weeks || []).join('-') }
     ],
     submitText: '保存',
