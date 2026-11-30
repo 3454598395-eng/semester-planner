@@ -166,8 +166,28 @@ function renderMore(container) {
     URL.revokeObjectURL(url);
     toast('备份已下载');
   });
-  const fileInput = backupCard.querySelector('#import-file');
-  backupCard.querySelector('#import-data').addEventListener('click', () => fileInput.click());
+
+
+  // 粘贴导入：不用下载文件，直接粘 JSON
+  backupCard.querySelector('#import-data').addEventListener('click', () => {
+    openModal({
+      title: '导入备份',
+      fields: [
+        { key: 'json', label: '粘贴 JSON 内容（从 exams-backup.json 复制）', type: 'textarea', value: '' }
+      ],
+      submitText: '导入（合并）',
+      onSubmit: (data) => {
+        try {
+          importAll(data.json);
+          toast('导入成功');
+          renderMore(container);
+          if (onRefreshMore) onRefreshMore();
+        } catch (err) {
+          alert('导入失败：' + err.message);
+        }
+      }
+    });
+  });
   fileInput.addEventListener('change', () => {
     const file = fileInput.files[0];
     if (!file) return;
