@@ -1,5 +1,5 @@
 // 离线缓存：预缓存核心静态资源，实现断网可用
-const CACHE_NAME = 'semester-planner-v18';
+const CACHE_NAME = 'semester-planner-v19';
 const PRECACHE = [
   './',
   './index.html',
