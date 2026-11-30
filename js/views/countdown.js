@@ -23,7 +23,7 @@ function renderMore(container) {
       line.innerHTML = `
         <div style="flex:1;min-width:0">
           <div class="c-title">${escapeHtml(cd.title)}</div>
-          <div class="c-note">${escapeHtml(cd.targetDate)}${cd.note ? ' · ' + escapeHtml(cd.note) : ''}</div>
+          <div class="c-note">${escapeHtml(fmtCountdownDate(cd.targetDate, cd.days))}${cd.note ? ' · ' + escapeHtml(cd.note) : ''}</div>
         </div>
         <div style="display:flex;align-items:center;gap:8px">
           <div class="c-days">${cd.days < 0 ? '已过期' : (cd.days === 0 ? '今天' : `${cd.days}天`)}</div>
@@ -168,12 +168,12 @@ function renderMore(container) {
   });
 
 
-  // 粘贴导入：不用下载文件，直接粘 JSON
+  // 粘贴导入：JSON 备份仍可粘贴合并导入
   backupCard.querySelector('#import-data').addEventListener('click', () => {
     openModal({
       title: '导入备份',
       fields: [
-        { key: 'json', label: '粘贴 JSON 内容（从 exams-backup.json 复制）', type: 'textarea', value: '' }
+        { key: 'json', label: '粘贴 JSON 内容', type: 'textarea', value: '' }
       ],
       submitText: '导入（合并）',
       onSubmit: (data) => {
@@ -353,4 +353,13 @@ function escapeHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (ch) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[ch]));
+}
+
+/** 倒计时日期友好化：12月5日 周五 / 今天 / 明天 / 已过期 */
+function fmtCountdownDate(dateStr, days) {
+  if (days === 0) return '今天';
+  if (days < 0) return '已过期';
+  if (days === 1) return '明天';
+  const d = parseDate(dateStr);
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${DAY_NAMES[dayOfWeek(dateStr) - 1]}`;
 }
