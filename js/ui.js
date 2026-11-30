@@ -3,6 +3,7 @@ const modalRoot = document.getElementById('modal-root');
 
 /** 打开底部弹出的表单模态。fields: [{key,label,type,value,options,required}] */
 function openModal({ title, fields, submitText = '保存', onSubmit, onClose, extraClass = '' }) {
+  modalRoot.innerHTML = '';   // 防多次打开叠加遮罩
   const mask = document.createElement('div');
   mask.className = 'modal-mask';
 
