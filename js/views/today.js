@@ -110,10 +110,13 @@ function renderToday(container) {
     upcoming.forEach((cd) => {
       const line = document.createElement('div');
       line.className = 'count-line';
+      // 具体到期日期（如 "12月5日 周五"）
+      const d = parseDate(cd.targetDate);
+      const dateStr = cd.days === 0 ? '今天' : `${d.getMonth() + 1}月${d.getDate()}日 ${DAY_NAMES[dayOfWeek(cd.targetDate) - 1]}`;
       line.innerHTML = `
         <div>
           <div class="c-title">${escapeHtml(cd.title)}</div>
-          ${cd.note ? `<div class="c-note">${escapeHtml(cd.note)}</div>` : ''}
+          <div class="c-note">${escapeHtml(dateStr)}${cd.note ? ' · ' + escapeHtml(cd.note) : ''}</div>
         </div>
         <div class="c-days">${cd.days === 0 ? '今天' : `${cd.days} 天`}</div>`;
       cdCard.appendChild(line);
