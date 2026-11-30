@@ -154,7 +154,7 @@ function renderMore(container) {
     <h2>数据备份</h2>
     <p style="font-size:12px;color:var(--text-soft);margin:0 0 10px">数据保存在本设备浏览器中，建议定期导出备份。</p>
     <button class="btn btn-ghost btn-block" id="export-data" style="margin-bottom:10px">导出 JSON 备份</button>
-    <button class="btn btn-ghost btn-block" id="import-data">导入备份（恢复数据）</button>
+    <button class="btn btn-ghost btn-block" id="import-data">导入备份（合并，不覆盖现有数据）</button>
     <input type="file" id="import-file" accept="application/json,.json" style="display:none">`;
   backupCard.querySelector('#export-data').addEventListener('click', () => {
     const blob = new Blob([exportAll()], { type: 'application/json' });

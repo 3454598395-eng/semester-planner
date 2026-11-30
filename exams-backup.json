@@ -1,0 +1,158 @@
+{
+  "courses": [],
+  "events": [
+    {
+      "id": "lz10xabcdefgh0",
+      "date": "2026-11-01",
+      "time": "10:00",
+      "title": "考试 · 妇女、儿童保健学",
+      "durationMin": 120,
+      "done": false,
+      "note": "时间 10:00~12:00"
+    },
+    {
+      "id": "lz10xabcdefgh1",
+      "date": "2026-11-14",
+      "time": "10:00",
+      "title": "考试 · 卫生法规与监督",
+      "durationMin": 120,
+      "done": false,
+      "note": "时间 10:00~12:00"
+    },
+    {
+      "id": "lz10xabcdefgh2",
+      "date": "2026-11-29",
+      "time": "10:00",
+      "title": "考试 · 医学心理学",
+      "durationMin": 120,
+      "done": false,
+      "note": "时间 10:00~12:00"
+    },
+    {
+      "id": "lz10xabcdefgh3",
+      "date": "2026-12-05",
+      "time": "13:30",
+      "title": "考试 · 临床免疫学",
+      "durationMin": 120,
+      "done": false,
+      "note": "时间 13:30~15:30"
+    },
+    {
+      "id": "lz10xabcdefgh4",
+      "date": "2026-12-06",
+      "time": "13:30",
+      "title": "考试 · 医学统计学",
+      "durationMin": 120,
+      "done": false,
+      "note": "时间 13:30~15:30"
+    },
+    {
+      "id": "lz10xabcdefgh5",
+      "date": "2026-12-13",
+      "time": "16:00",
+      "title": "考试 · 预防医学 (含健康教育)",
+      "durationMin": 120,
+      "done": false,
+      "note": "时间 16:00~18:00"
+    },
+    {
+      "id": "lz10xabcdefgh6",
+      "date": "2026-12-17",
+      "time": "16:00",
+      "title": "考试 · 病理生理学 A",
+      "durationMin": 120,
+      "done": false,
+      "note": "时间 16:00~18:00"
+    },
+    {
+      "id": "lz10xabcdefgh7",
+      "date": "2026-12-23",
+      "time": "19:00",
+      "title": "考试 · 社会医学",
+      "durationMin": 120,
+      "done": false,
+      "note": "时间 19:00~21:00"
+    },
+    {
+      "id": "lz10xabcdefgh8",
+      "date": "2026-12-26",
+      "time": "10:00",
+      "title": "考试 · 基础医学综合",
+      "durationMin": 120,
+      "done": false,
+      "note": "时间 10:00~12:00"
+    },
+    {
+      "id": "lz10xabcdefgh9",
+      "date": "2026-12-29",
+      "time": "10:00",
+      "title": "考试 · 药理学 A",
+      "durationMin": 120,
+      "done": false,
+      "note": "时间 10:00~12:00"
+    }
+  ],
+  "countdowns": [
+    {
+      "id": "cdlz10xabcdefgh0",
+      "title": "妇女、儿童保健学",
+      "targetDate": "2026-11-01",
+      "note": "考试 10:00~12:00"
+    },
+    {
+      "id": "cdlz10xabcdefgh1",
+      "title": "卫生法规与监督",
+      "targetDate": "2026-11-14",
+      "note": "考试 10:00~12:00"
+    },
+    {
+      "id": "cdlz10xabcdefgh2",
+      "title": "医学心理学",
+      "targetDate": "2026-11-29",
+      "note": "考试 10:00~12:00"
+    },
+    {
+      "id": "cdlz10xabcdefgh3",
+      "title": "临床免疫学",
+      "targetDate": "2026-12-05",
+      "note": "考试 13:30~15:30"
+    },
+    {
+      "id": "cdlz10xabcdefgh4",
+      "title": "医学统计学",
+      "targetDate": "2026-12-06",
+      "note": "考试 13:30~15:30"
+    },
+    {
+      "id": "cdlz10xabcdefgh5",
+      "title": "预防医学 (含健康教育)",
+      "targetDate": "2026-12-13",
+      "note": "考试 16:00~18:00"
+    },
+    {
+      "id": "cdlz10xabcdefgh6",
+      "title": "病理生理学 A",
+      "targetDate": "2026-12-17",
+      "note": "考试 16:00~18:00"
+    },
+    {
+      "id": "cdlz10xabcdefgh7",
+      "title": "社会医学",
+      "targetDate": "2026-12-23",
+      "note": "考试 19:00~21:00"
+    },
+    {
+      "id": "cdlz10xabcdefgh8",
+      "title": "基础医学综合",
+      "targetDate": "2026-12-26",
+      "note": "考试 10:00~12:00"
+    },
+    {
+      "id": "cdlz10xabcdefgh9",
+      "title": "药理学 A",
+      "targetDate": "2026-12-29",
+      "note": "考试 10:00~12:00"
+    }
+  ],
+  "settings": {}
+}

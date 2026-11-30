@@ -173,17 +173,37 @@ function exportAll() {
   return JSON.stringify(load(), null, 2);
 }
 
-function importAll(jsonText) {
+function importAll(jsonText, opts) {
   const data = JSON.parse(jsonText);
   if (!data || !Array.isArray(data.courses) || !Array.isArray(data.events) || !Array.isArray(data.countdowns)) {
     throw new Error('备份文件格式不正确');
   }
-  cache = {
-    courses: data.courses,
-    events: data.events,
-    countdowns: data.countdowns,
-    settings: Object.assign({}, DEFAULT_SETTINGS, data.settings || {})
-  };
+  const existing = load();
+  if (opts && opts.replace) {
+    // 全量恢复（清空重导）
+    cache = {
+      courses: data.courses,
+      events: data.events,
+      countdowns: data.countdowns,
+      workouts: data.workouts || [],
+      reminders: data.reminders || [],
+      settings: Object.assign({}, DEFAULT_SETTINGS, data.settings || {})
+    };
+  } else {
+    // 合并导入：按 id 去重，只新增不覆盖已有数据（默认）
+    const mergeBy = (a, b) => {
+      const seen = new Set(a.map((x) => x.id));
+      return a.concat(b.filter((x) => !seen.has(x.id)));
+    };
+    cache = {
+      courses: mergeBy(existing.courses, data.courses),
+      events: mergeBy(existing.events, data.events),
+      countdowns: mergeBy(existing.countdowns, data.countdowns),
+      workouts: mergeBy(existing.workouts, data.workouts || []),
+      reminders: mergeBy(existing.reminders, data.reminders || []),
+      settings: Object.assign({}, DEFAULT_SETTINGS, data.settings || {}, existing.settings)
+    };
+  }
   persist();
   return cache;
 }
