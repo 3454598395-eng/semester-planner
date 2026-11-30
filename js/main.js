@@ -85,9 +85,12 @@ function fire(r) {
 checkReminders();
 setInterval(checkReminders, 30000);
 
-// 注册 Service Worker（支持处才注册）
+// 不再使用 Service Worker（iOS 上缓存更新不可靠，用户反复遇到旧版本）
+// 主动注销历史注册的 SW，保证立即吃到新内容
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.getRegistrations().then((regs) => {
+      regs.forEach((r) => r.unregister());
+    }).catch(() => {});
   });
 }
