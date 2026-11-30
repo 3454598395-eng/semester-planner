@@ -457,7 +457,7 @@ button, input, select, textarea {
   font-weight: 700;
 }
 .sg-cell {
-  min-height: 46px;
+  min-height: 52px;
   border-radius: var(--radius-sm);
   background: var(--surface);
   border: 1.5px solid var(--line);
@@ -469,7 +469,7 @@ button, input, select, textarea {
   font-size: 11px;
   color: var(--text-faint);
   cursor: pointer;
-  padding: 3px;
+  padding: 4px;
   transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform .12s ease;
 }
 .sg-cell:active { transform: scale(.96); }
