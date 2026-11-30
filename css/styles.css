@@ -42,26 +42,27 @@
 /* ---------- 深色模式：跟随系统，高级感的关键 ---------- */
 @media (prefers-color-scheme: dark) {
   :root {
-    --primary: #7b93ff;
-    --primary-deep: #5f78e8;
-    --primary-soft: rgba(123, 147, 255, .14);
-    --accent: #9d7cf5;
-    --danger: #ff6b70;
-    --success: #4dd9a0;
+    /* Nord 北极配色：深藏青底 + 极光蓝紫强调色 */
+    --primary: #88c0d0;
+    --primary-deep: #81a1c1;
+    --primary-soft: rgba(136, 192, 208, .13);
+    --accent: #b48ead;
+    --danger: #bf616a;
+    --success: #a3be8c;
 
-    --text: #eef0f8;
-    --text-soft: #9aa3bd;
-    --text-faint: #6b7390;
+    --text: #eceff4;
+    --text-soft: #d8dee9;
+    --text-faint: #8fbcbb;
 
-    --bg: #0d1018;
-    --surface: #161a26;
-    --surface-2: #1d2232;
-    --line: #262d42;
+    --bg: #2e3440;
+    --surface: #3b4252;
+    --surface-2: #434c5e;
+    --line: #4c566a;
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
-    --shadow-md: 0 4px 16px rgba(0, 0, 0, .35);
-    --shadow-lg: 0 12px 32px rgba(0, 0, 0, .45);
-    --shadow-primary: 0 6px 18px rgba(123, 147, 255, .25);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, .45);
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, .55);
+    --shadow-primary: 0 6px 18px rgba(136, 192, 208, .22);
   }
 }
 
@@ -95,6 +96,8 @@ button, input, select, textarea {
 #app-header {
   padding: calc(var(--safe-top) + 14px) 20px 16px;
   background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+  background-size: 220% 220%;
+  animation: auroraShift 9s ease-in-out infinite;
   color: #fff;
   border-radius: 0 0 26px 26px;
   box-shadow: var(--shadow-md);
@@ -208,7 +211,7 @@ button, input, select, textarea {
   background: var(--surface);
   border-radius: var(--radius);
   padding: 16px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
   border: 1px solid var(--line);
   margin-bottom: 14px;
   transition: box-shadow var(--dur) var(--ease);
@@ -257,6 +260,8 @@ button, input, select, textarea {
 .btn:active { transform: scale(.97); }
 .btn-primary {
   background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+  background-size: 220% 220%;
+  animation: auroraShift 9s ease-in-out infinite;
   color: #fff;
   box-shadow: var(--shadow-primary);
 }
@@ -302,6 +307,8 @@ button, input, select, textarea {
   align-items: center;
   gap: 14px;
   background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+  background-size: 220% 220%;
+  animation: auroraShift 9s ease-in-out infinite;
   color: #fff;
   border-radius: var(--radius);
   padding: 18px;
@@ -339,6 +346,10 @@ button, input, select, textarea {
   font-size: 11px;
   color: var(--text-soft);
   font-weight: 600;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 6px 0;
 }
 .today-course .slot b { display: block; font-size: 14px; color: var(--text); margin-bottom: 2px; }
 .today-course .info { flex: 1; min-width: 0; }
@@ -475,7 +486,7 @@ button, input, select, textarea {
 .modal-mask {
   position: fixed;
   inset: 0;
-  background: rgba(10, 13, 24, .45);
+  background: rgba(8, 11, 20, .55);
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
   z-index: 100;
@@ -532,6 +543,8 @@ button, input, select, textarea {
   width: 54px; height: 54px;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+  background-size: 220% 220%;
+  animation: auroraShift 9s ease-in-out infinite;
   color: #fff;
   border: none;
   font-size: 26px;
@@ -618,4 +631,11 @@ button, input, select, textarea {
   .bg-veil {
     background: linear-gradient(180deg, rgba(13,16,24,.85) 0%, rgba(13,16,24,.55) 50%, rgba(13,16,24,.85) 100%);
   }
+}
+
+/* 顶栏极光流动动画 */
+@keyframes auroraShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
