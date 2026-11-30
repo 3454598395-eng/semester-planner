@@ -8,14 +8,43 @@ function refreshCurrent() {
   if (active) switchView(active.dataset.view);
 }
 
-function switchView(name) {
+function switchView(name, opts) {
   document.querySelectorAll('.tab-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.view === name);
   });
   document.getElementById('app-title').textContent = titles[name] || '学期计划';
   const container = document.getElementById('view-container');
   views[name]?.(container);
+  container.classList.remove('view-fade');
+  if (opts?.animate !== false) {
+    // 重触发动画
+    void container.offsetWidth;
+    container.classList.add('view-fade');
+  }
 }
+
+// 左右滑动手势切换视图（顺序循环）
+const VIEW_ORDER = ['today', 'schedule', 'agenda', 'more'];
+let touchStartX = 0, touchStartY = 0, touchMoved = false;
+document.getElementById('view-container').addEventListener('touchstart', (e) => {
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+  touchMoved = false;
+}, { passive: true });
+document.getElementById('view-container').addEventListener('touchmove', (e) => {
+  const dx = e.touches[0].clientX - touchStartX;
+  const dy = e.touches[0].clientY - touchStartY;
+  if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy) * 1.5) touchMoved = true;
+}, { passive: true });
+document.getElementById('view-container').addEventListener('touchend', (e) => {
+  if (!touchMoved) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) < 55) return;
+  const cur = document.querySelector('.tab-btn.active')?.dataset.view || 'today';
+  const idx = VIEW_ORDER.indexOf(cur);
+  const next = dx < 0 ? VIEW_ORDER[(idx + 1) % VIEW_ORDER.length] : VIEW_ORDER[(idx + 3) % VIEW_ORDER.length];
+  switchView(next);
+});
 
 // 视图间跳转事件（今日页快捷按钮）
 document.addEventListener('switch-view', (e) => {
