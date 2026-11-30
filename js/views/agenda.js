@@ -25,8 +25,10 @@ function renderAgenda(container) {
     const isToday = d === today;
     if (isToday) chip.classList.add('today-dot');
     if (d === selectedDate) chip.classList.add('active');
+    const evCount = getEventsByDate(d).length;
+    if (evCount) chip.classList.add('has-events');
     const date = new Date(d.split('-')[0], d.split('-')[1] - 1, d.split('-')[2]);
-    chip.innerHTML = `<div class="d-week">${isToday ? '今天' : DAY_NAMES[dayOfWeek(d) - 1]}</div><div class="d-day">${date.getDate()}</div>`;
+    chip.innerHTML = `<div class="d-week">${isToday ? '今天' : DAY_NAMES[dayOfWeek(d) - 1]}</div><div class="d-day">${date.getDate()}</div>${evCount ? `<div class="d-count">${evCount}</div>` : ''}`;
     chip.addEventListener('click', () => {
       selectedDate = d;
       renderAgenda(container);
