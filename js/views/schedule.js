@@ -49,6 +49,23 @@ function renderSchedule(container) {
   });
   container.appendChild(nav);
 
+  // 开学日期入口（课表页直达设置）
+  const semRow = document.createElement('div');
+  semRow.className = 'setting-row card';
+  semRow.style.marginBottom = '14px';
+  semRow.style.padding = '12px 16px';
+  semRow.innerHTML = `
+    <div>
+      <div class="s-label">开学日期 ${settings.firstDayOfSemester ? `<span class="sem-badge">第 ${weekNumberOf(fmtDate(new Date()), settings.firstDayOfSemester)} 周</span>` : '<span class="sem-badge sem-badge-empty">未设置</span>'}</div>
+      <div class="s-value">${settings.firstDayOfSemester ? `当前查看：${settings.firstDayOfSemester} 起算` : '设置后可计算周次、过滤周次课'}</div>
+    </div>
+    <button class="btn btn-ghost" id="set-sem">⚙ 设置</button>`;
+  semRow.querySelector('#set-sem').addEventListener('click', () => editSettingsModal(() => {
+    renderSchedule(container);
+    if (onRefreshSchedule) onRefreshSchedule();
+  }));
+  container.appendChild(semRow);
+
   // 课表网格
   const grid = document.createElement('div');
   grid.className = 'schedule-grid';
