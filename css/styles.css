@@ -339,6 +339,17 @@ button, input, select, textarea {
   border-bottom: 1px solid var(--line);
 }
 .today-course:last-child { border-bottom: none; }
+.today-course.selected {
+  background: var(--primary-soft);
+  border-radius: var(--radius-sm);
+}
+.today-course.selected .name { color: var(--primary); }
+.today-course input[type="checkbox"] {
+  margin-right: 2px;
+  width: 18px; height: 18px;
+  accent-color: var(--primary);
+  flex-shrink: 0;
+}
 .today-course .slot {
   width: 54px;
   text-align: center;
@@ -664,4 +675,16 @@ button, input, select, textarea {
   0% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
   100% { background-position: 0% 50%; }
+}
+
+/* 课表分段标签（上午/下午/晚上） */
+.sg-section {
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-radius: 8px;
+  padding: 4px 10px;
+  margin-top: 4px;
 }
