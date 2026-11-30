@@ -606,3 +606,27 @@ body::before {
 }
 .event-item .del .icon svg,
 .count-line .del .icon svg { width: 17px; height: 17px; }
+
+/* ---------- App 背景（图片 + 遮罩，保证文字可读） ---------- */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url('../assets/bg.jpg');
+  background-size: cover;
+  background-position: center 18%;
+  z-index: -2;
+}
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(242,244,251,.82) 0%, rgba(242,244,251,.55) 55%, rgba(242,244,251,.82) 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+@media (prefers-color-scheme: dark) {
+  body::after {
+    background: linear-gradient(180deg, rgba(13,16,24,.86) 0%, rgba(13,16,24,.62) 55%, rgba(13,16,24,.86) 100%);
+  }
+}
