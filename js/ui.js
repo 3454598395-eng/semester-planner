@@ -93,8 +93,8 @@ function openModal({ title, fields, submitText = '保存', onSubmit, onClose, ex
     onSubmit(data);
   });
 
+  mask.appendChild(modal);   // 表单放进遮罩内（结构性消除层级问题，任何设备都可靠）
   modalRoot.appendChild(mask);
-  modalRoot.appendChild(modal);
   document.addEventListener('keydown', escListener);
 
   // 自动聚焦第一个输入
