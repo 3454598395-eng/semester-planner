@@ -114,7 +114,7 @@ function renderSchedule(container) {
           <div class="name">${escapeHtml(c.name)}</div>
           <div class="loc">${slotRange(c.startSlot, c.endSlot)} · ${weeksText}${c.location ? ' · ' + escapeHtml(c.location) : ''}</div>
         </div>
-        <button class="del" aria-label="删除">🗑</button>`;
+        <button class="del" aria-label="删除">${icon('trash')}</button>`;
       row.querySelector('.del').addEventListener('click', () => {
         if (confirm(`删除课程「${c.name}」？`)) {
           removeCourse(c.id);

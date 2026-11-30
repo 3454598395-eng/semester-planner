@@ -39,7 +39,7 @@ document.getElementById('view-container').addEventListener('touchmove', (e) => {
 document.getElementById('view-container').addEventListener('touchend', (e) => {
   if (!touchMoved) return;
   const dx = e.changedTouches[0].clientX - touchStartX;
-  if (Math.abs(dx) < 55) return;
+  if (Math.abs(dx) < 40) return;
   const cur = document.querySelector('.tab-btn.active')?.dataset.view || 'today';
   const idx = VIEW_ORDER.indexOf(cur);
   const next = dx < 0 ? VIEW_ORDER[(idx + 1) % VIEW_ORDER.length] : VIEW_ORDER[(idx + 3) % VIEW_ORDER.length];

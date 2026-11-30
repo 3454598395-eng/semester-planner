@@ -85,7 +85,7 @@ function renderToday(container) {
           <div class="e-time">${e.time}${e.durationMin ? ` · ${e.durationMin}分钟` : ''}</div>
           <div class="e-title">${escapeHtml(e.title)}</div>
         </div>
-        <button class="del" aria-label="删除">🗑</button>`;
+        <button class="del" aria-label="删除">${icon('trash')}</button>`;
       row.querySelector('input').addEventListener('change', () => {
         toggleEvent(e.id, row.querySelector('input').checked);
         renderToday(container);

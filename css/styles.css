@@ -592,3 +592,17 @@ body::before {
   .schedule-grid { grid-template-columns: 34px repeat(7, 1fr); gap: 3px; padding: 8px; }
   .sg-cell { min-height: 40px; }
 }
+
+/* ---------- Lucide 图标注入样式 ---------- */
+.icon { display: inline-flex; align-items: center; justify-content: center; }
+.icon svg {
+  width: 18px; height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+.event-item .del .icon svg,
+.count-line .del .icon svg { width: 17px; height: 17px; }

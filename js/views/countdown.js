@@ -27,7 +27,7 @@ function renderMore(container) {
         </div>
         <div style="display:flex;align-items:center;gap:8px">
           <div class="c-days">${cd.days < 0 ? '已过期' : (cd.days === 0 ? '今天' : `${cd.days}天`)}</div>
-          <button class="del" aria-label="删除" style="border:none;background:none;color:var(--danger);font-size:18px;cursor:pointer">🗑</button>
+          <button class="del" aria-label="删除" style="border:none;background:none;color:var(--danger);font-size:18px;cursor:pointer">${icon('trash')}</button>
         </div>`;
       line.querySelector('.del').addEventListener('click', () => {
         removeCountdown(cd.id);
@@ -70,7 +70,7 @@ function renderMore(container) {
           <div class="e-time">${escapeHtml(w.type)}${w.sets ? ` · ${w.sets} 组` : ''}${w.weightKg ? ` · ${w.weightKg}kg` : ''}${w.durationMin ? ` · ${w.durationMin}分钟` : ''}</div>
           <div class="e-title">${escapeHtml(w.note || '已打卡')}</div>
         </div>
-        <button class="del" aria-label="删除">🗑</button>`;
+        <button class="del" aria-label="删除">${icon('trash')}</button>`;
       row.querySelector('.del').addEventListener('click', () => {
         removeWorkout(w.id);
         renderMore(container);
@@ -106,7 +106,7 @@ function renderMore(container) {
           <div class="c-title">${escapeHtml(r.title)}</div>
           <div class="c-note">${escapeHtml(reminderDesc(r))}</div>
         </div>
-        <button class="del" aria-label="删除" style="border:none;background:none;color:var(--danger);font-size:18px;cursor:pointer">🗑</button>`;
+        <button class="del" aria-label="删除" style="border:none;background:none;color:var(--danger);font-size:18px;cursor:pointer">${icon('trash')}</button>`;
       line.querySelector('.del').addEventListener('click', () => {
         removeReminder(r.id);
         renderMore(container);
