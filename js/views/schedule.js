@@ -274,6 +274,8 @@ function bulkCourseImportModal(done) {
       if (!ok) { alert('没有识别到课程，格式：每行 "序号 课程名 周次 时间 地点"'); return; }
       toast('已导入 ' + ok + ' 门课程');
       done && done();
+      // 强制刷新当前视图（防止导入后课表不显示）
+      if (onRefreshSchedule) onRefreshSchedule();
     }
   });
 }
