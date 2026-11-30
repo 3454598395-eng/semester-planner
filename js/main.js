@@ -47,6 +47,38 @@ setInterval(() => {
   if (active?.dataset.view === 'today') refreshCurrent();
 }, 60000);
 
+// ===== 定时任务触发（App 打开时检查，每 30 秒一次）=====
+const firedReminders = new Set(); // 防同一提醒重复触发
+function pad(n) { return String(n).padStart(2, '0'); }
+
+function checkReminders() {
+  const now = new Date();
+  const hm = pad(now.getHours()) + ':' + pad(now.getMinutes());
+  const today = fmtDate(now);
+  const dow = todayDow();
+  getReminders().forEach((r) => {
+    if (r.time !== hm) return;
+    if (r.mode === 'once') {
+      if (r.startDate === today) fire(r);
+    } else if (r.mode === 'weekly') {
+      if ((r.weekdays || []).includes(dow)) fire(r);
+    } else if (r.mode === 'interval' && r.intervalDays > 0) {
+      const diff = Math.round((parseDate(today) - parseDate(r.startDate)) / 86400000);
+      if (diff >= 0 && diff % r.intervalDays === 0) fire(r);
+    }
+  });
+}
+
+function fire(r) {
+  const key = r.id + '|' + fmtDate(new Date());
+  if (firedReminders.has(key)) return;
+  firedReminders.add(key);
+  alert('⏰ ' + r.title);
+}
+
+checkReminders();
+setInterval(checkReminders, 30000);
+
 // 注册 Service Worker（支持处才注册）
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

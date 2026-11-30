@@ -20,12 +20,14 @@ function load() {
     cache = null;
   }
   if (!cache) {
-    cache = { courses: [], events: [], countdowns: [] };
+    cache = { courses: [], events: [], countdowns: [], workouts: [], reminders: [] };
   }
   // 迁移兜底：确保集合存在
   cache.courses ||= [];
   cache.events ||= [];
   cache.countdowns ||= [];
+  cache.workouts ||= [];
+  cache.reminders ||= [];
   cache.settings = Object.assign({}, DEFAULT_SETTINGS, cache.settings || {});
   return cache;
 }
@@ -112,6 +114,46 @@ function addCountdown(data) {
 function removeCountdown(id) {
   const data = load();
   data.countdowns = data.countdowns.filter((c) => c.id !== id);
+  persist();
+}
+
+/* ---------- 健身打卡 ---------- */
+function getWorkouts() {
+  return load().workouts;
+}
+
+function getWorkoutsByDate(date) {
+  return load().workouts.filter((w) => w.date === date).sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
+}
+
+function addWorkout(data) {
+  const w = { id: uid(), ...data };
+  load().workouts.push(w);
+  persist();
+  return w;
+}
+
+function removeWorkout(id) {
+  const data = load();
+  data.workouts = data.workouts.filter((w) => w.id !== id);
+  persist();
+}
+
+/* ---------- 定时任务 ---------- */
+function getReminders() {
+  return load().reminders;
+}
+
+function addReminder(data) {
+  const r = { id: uid(), ...data };
+  load().reminders.push(r);
+  persist();
+  return r;
+}
+
+function removeReminder(id) {
+  const data = load();
+  data.reminders = data.reminders.filter((r) => r.id !== id);
   persist();
 }
 

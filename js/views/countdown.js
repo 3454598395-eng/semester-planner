@@ -48,6 +48,84 @@ function renderMore(container) {
   cdCard.appendChild(addBtn);
   container.appendChild(cdCard);
 
+  // ===== 健身打卡 =====
+  const wkCard = document.createElement('div');
+  wkCard.className = 'card';
+  const today = fmtDate(new Date());
+  const workouts = getWorkoutsByDate(today);
+  // 本周统计
+  const weekStart = mondayOfWeek(today);
+  const weekWorkouts = getWorkouts().filter((w) => w.date >= weekStart && w.date <= today);
+  const totalSets = weekWorkouts.reduce((s, w) => s + (w.sets || 0), 0);
+  wkCard.innerHTML = `<h2>健身打卡 <span style="font-size:12px;color:var(--text-soft)">本周 ${weekWorkouts.length} 次 · ${totalSets} 组</span></h2>`;
+  if (!workouts.length) {
+    wkCard.innerHTML += `<div class="empty-tip">今天还没打卡</div>`;
+  } else {
+    workouts.forEach((w) => {
+      const row = document.createElement('div');
+      row.className = 'event-item';
+      row.innerHTML = `
+        <div style="width:4px;align-self:stretch;background:var(--primary);border-radius:2px"></div>
+        <div class="e-info">
+          <div class="e-time">${escapeHtml(w.type)}${w.sets ? ` · ${w.sets} 组` : ''}${w.weightKg ? ` · ${w.weightKg}kg` : ''}${w.durationMin ? ` · ${w.durationMin}分钟` : ''}</div>
+          <div class="e-title">${escapeHtml(w.note || '已打卡')}</div>
+        </div>
+        <button class="del" aria-label="删除">🗑</button>`;
+      row.querySelector('.del').addEventListener('click', () => {
+        removeWorkout(w.id);
+        renderMore(container);
+        if (onRefreshMore) onRefreshMore();
+      });
+      wkCard.appendChild(row);
+    });
+  }
+  const wkAdd = document.createElement('button');
+  wkAdd.className = 'btn btn-primary btn-block';
+  wkAdd.style.marginTop = '10px';
+  wkAdd.textContent = '＋ 健身打卡';
+  wkAdd.addEventListener('click', () => addWorkoutModal(() => {
+    renderMore(container);
+    if (onRefreshMore) onRefreshMore();
+  }));
+  wkCard.appendChild(wkAdd);
+  container.appendChild(wkCard);
+
+  // ===== 定时任务 =====
+  const rmCard = document.createElement('div');
+  rmCard.className = 'card';
+  const reminders = getReminders();
+  rmCard.innerHTML = `<h2>定时任务 <span style="font-size:12px;color:var(--text-soft)">${reminders.length}</span></h2>`;
+  if (!reminders.length) {
+    rmCard.innerHTML += `<div class="empty-tip">无定时任务<br><span style="font-size:11px">到点打开 App 即提醒</span></div>`;
+  } else {
+    reminders.forEach((r) => {
+      const line = document.createElement('div');
+      line.className = 'count-line';
+      line.innerHTML = `
+        <div style="flex:1;min-width:0">
+          <div class="c-title">${escapeHtml(r.title)}</div>
+          <div class="c-note">${escapeHtml(reminderDesc(r))}</div>
+        </div>
+        <button class="del" aria-label="删除" style="border:none;background:none;color:var(--danger);font-size:18px;cursor:pointer">🗑</button>`;
+      line.querySelector('.del').addEventListener('click', () => {
+        removeReminder(r.id);
+        renderMore(container);
+        if (onRefreshMore) onRefreshMore();
+      });
+      rmCard.appendChild(line);
+    });
+  }
+  const rmAdd = document.createElement('button');
+  rmAdd.className = 'btn btn-primary btn-block';
+  rmAdd.style.marginTop = '10px';
+  rmAdd.textContent = '＋ 添加定时任务';
+  rmAdd.addEventListener('click', () => addReminderModal(() => {
+    renderMore(container);
+    if (onRefreshMore) onRefreshMore();
+  }));
+  rmCard.appendChild(rmAdd);
+  container.appendChild(rmCard);
+
   // 学期设置
   const settings = getSettings();
   const setCard = document.createElement('div');
@@ -153,6 +231,102 @@ function editSettingsModal(done) {
       done && done();
     }
   });
+}
+
+function addWorkoutModal(done) {
+  openModal({
+    title: '健身打卡',
+    fields: [
+      { key: 'type', label: '类型', type: 'select', value: '力量',
+        options: [
+          { value: '力量', label: '力量' },
+          { value: '有氧', label: '有氧' },
+          { value: '球类', label: '球类' },
+          { value: '拉伸', label: '拉伸' },
+          { value: '游泳', label: '游泳' },
+          { value: '其他', label: '其他（可改）' }
+        ] },
+      { key: 'sets', label: '组数', type: 'number', value: null, min: 1, max: 100 },
+      { key: 'weightKg', label: '重量(kg)', type: 'number', value: null, min: 0, step: 0.5 },
+      { key: 'durationMin', label: '时长(分钟)', type: 'number', value: null, min: 1 },
+      { key: 'note', label: '备注（可选）', type: 'text', value: '' }
+    ],
+    submitText: '打卡',
+    onSubmit: (data) => {
+      if (data.type === '其他' && !data.note) {
+        alert('选了「其他」请在备注写明项目');
+        return;
+      }
+      addWorkout({
+        date: fmtDate(new Date()),
+        type: data.type,
+        sets: data.sets ? Number(data.sets) : null,
+        weightKg: data.weightKg ? Number(data.weightKg) : null,
+        durationMin: data.durationMin ? Number(data.durationMin) : null,
+        note: data.note?.trim() || null
+      });
+      toast('打卡成功 💪');
+      done && done();
+    }
+  });
+}
+
+function addReminderModal(done) {
+  openModal({
+    title: '添加定时任务',
+    fields: [
+      { key: 'title', label: '任务名称', type: 'text', required: true, placeholder: '如：背单词' },
+      { key: 'mode', label: '提醒方式', type: 'select', value: 'weekly',
+        options: [
+          { value: 'weekly', label: '每周（选定星期）' },
+          { value: 'interval', label: '每 N 天' },
+          { value: 'once', label: '单次（指定日期）' }
+        ] },
+      { key: 'time', label: '提醒时间', type: 'time', value: '21:00' },
+      { key: 'startDate', label: '开始日期', type: 'date', value: fmtDate(new Date()) },
+      { key: 'weekdays', label: '星期（逗号分隔 1-7，1=周一）', type: 'text', value: '1,3,5', placeholder: '如 1,3,5' },
+      { key: 'intervalDays', label: '间隔天数', type: 'number', value: 2, min: 1 }
+    ],
+    submitText: '添加',
+    onSubmit: (data) => {
+      if (!data.title || !data.time) {
+        alert('请填写任务名称和提醒时间');
+        return;
+      }
+      const mode = data.mode;
+      const weekdays = mode === 'weekly' ? String(data.weekdays || '').split(/[,，\s]+/).map(Number).filter((n) => n >= 1 && n <= 7) : [];
+      if (mode === 'weekly' && !weekdays.length) {
+        alert('每周提醒请填写星期');
+        return;
+      }
+      if (mode === 'interval' && !(Number(data.intervalDays) > 0)) {
+        alert('间隔天数需大于 0');
+        return;
+      }
+      addReminder({
+        title: data.title.trim(),
+        mode,
+        time: data.time,
+        startDate: data.startDate || fmtDate(new Date()),
+        weekdays,
+        intervalDays: mode === 'interval' ? Number(data.intervalDays) : null
+      });
+      toast('定时任务已添加');
+      done && done();
+    }
+  });
+}
+
+/** 定时任务的描述文案 */
+function reminderDesc(r) {
+  const t = r.startDate;
+  if (r.mode === 'once') return `${r.time} · 单次 ${t}`;
+  if (r.mode === 'weekly') {
+    const names = ['一', '二', '三', '四', '五', '六', '日'];
+    return `${r.time} · 每周${r.weekdays.map((d) => names[d - 1] || d).join('、')}`;
+  }
+  if (r.mode === 'interval') return `${r.time} · 自 ${t} 起每 ${r.intervalDays} 天`;
+  return '';
 }
 
 function escapeHtml(s) {
